@@ -1,4 +1,6 @@
 "use client";
+import FormShield from "@/components/FormShield";
+import { postLead } from "@/lib/postLead";
 import Link from "next/link";
 import React, { useState } from "react";
 import { usePathname } from "next/navigation";
@@ -11,7 +13,6 @@ import {
   TrustPiolet,
 } from "@/utils/icons";
 import { AiFillInstagram } from "react-icons/ai";
-import axios from "axios";
 import { useRouter } from "next/navigation";
 import PopupForm from "../PopupForm";
 import Image from "next/image";
@@ -57,23 +58,13 @@ function Footer2() {
 
     try {
       setLoader(true);
-      const { data } = await axios.post(
-        `https://nexon.eazotel.com/eazotel/addcontacts`,
-        // `https://www.privyr.com/api/v1/incoming-leads/0vZfjMQw/7lHAUjtz#generic-webhook`,
-        // `https://www.privyr.com/api/v1/incoming-leads/0vZfjMQw/mfxRiQ3c#generic-webhook`,
-        {
+      const { data } = await postLead("crm", {
           email: userEmail,
           Name: userName,
           Contact: `${userPhone}`,
           created_from: "webform",
           source_url: window.location.href,
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        },
-      );
+        }, e.currentTarget, { name: userName, email: userEmail, countryCode: "+91", phone: userPhone });
       // if (data.success) {
       if (data.Status) {
         setLoader(false);
