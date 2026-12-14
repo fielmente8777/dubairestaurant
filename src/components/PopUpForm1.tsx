@@ -287,7 +287,7 @@ const PopUpForm1 = () => {
       ))}
 
       <button type="submit" disabled={formRes} className="w-full text-center bg-orange-primary text-white justify-center border-orange-primary text-md px-8 py-3 md:text-lg font-semibold rounded-md hover:bg-white hover:text-orange-primary duration-300 active:scale-75 hover:scale-105 border border-blue-primary">
-        {formRes ? "Loading...." : "Get a Free Consultation"}
+        {formRes ? "Loading...." : "Get a Consultation"}
       </button>
 
       <Link

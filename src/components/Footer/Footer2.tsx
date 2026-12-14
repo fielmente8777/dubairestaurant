@@ -144,7 +144,7 @@ function Footer2() {
       link: "#contactForm",
     },
     {
-      title: "Free Consultation",
+      title: "Consultation",
       link: "#contactForm",
     },
     {
