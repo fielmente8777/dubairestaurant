@@ -17,7 +17,7 @@ import { emailError, looksRandomMessage, MIN_FILL_MS, nameError, phoneError } fr
 
 // The only places this route will forward to. The browser picks one by name, never by URL.
 const TARGETS = {
-  crm: "https://nexon.eazotel.com/eazotel/addcontacts",
+  crm: "https://gn.eazotel.com/api/v1/public/leads",
   privyr: "https://www.privyr.com/api/v1/incoming-leads/0vZfjMQw/7lHAUjtz",
 } as const;
 type Target = keyof typeof TARGETS;
@@ -138,20 +138,32 @@ export async function POST(request: Request) {
     const v = body.payload?.[key];
     if (v !== undefined && v !== null) out[key] = String(v).slice(0, 2000);
   }
+  // Eazotel's lead endpoint takes its own field names; the forms still send the old ones.
+  const CRM_NAMES: Record<string, string> = {
+    Name: "name",
+    email: "email",
+    Contact: "phone",
+    Description: "message",
+    Subject: "subject",
+    source_url: "sourceUrl",
+    created_from: "source",
+  };
+  let sent: Record<string, string> = out;
   if (target === "crm") {
-    out.Domain = "fielmente";
-    out.created_from = out.created_from || "webform";
+    sent = { domain: "fielmente" };
+    for (const [key, value] of Object.entries(out)) sent[CRM_NAMES[key] ?? key] = value;
+    sent.source = sent.source || "webform";
   }
 
   try {
     const res = await fetch(TARGETS[target], {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(out),
+      body: JSON.stringify(sent),
       signal: AbortSignal.timeout(10_000),
     });
     const data = (await res.json().catch(() => ({}))) as { Status?: unknown; success?: unknown; message?: unknown };
-    const saved = res.ok && (target === "crm" ? Boolean(data?.Status) : data?.success !== false);
+    const saved = res.ok && (target === "crm" ? data?.success === true : data?.success !== false);
     if (!saved) {
       recentPhones.delete(fullPhone);
       console.error("[lead] destination did not save lead", target, res.status);
